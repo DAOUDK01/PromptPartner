@@ -1,0 +1,95 @@
+{
+  "name": "promptious",
+  "displayName": "Promptious",
+  "description": "Local-first AI productivity extension to save tokens and preserve context",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:promptious.projectMemory",
+    "onCommand:promptious.optimizePrompt",
+    "onCommand:promptious.scanSensitiveData",
+    "onCommand:promptious.createSnapshot"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "promptious",
+          "title": "Promptious",
+          "icon": "resources/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "promptious": [
+        {
+          "id": "promptious.projectMemory",
+          "name": "Project Memory"
+        },
+        {
+          "id": "promptious.tokenUsage",
+          "name": "Token Usage"
+        },
+        {
+          "id": "promptious.snapshots",
+          "name": "Snapshots"
+        },
+        {
+          "id": "promptious.templates",
+          "name": "Templates"
+        },
+        {
+          "id": "promptious.search",
+          "name": "Search"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "promptious.optimizePrompt",
+        "title": "Promptious: Optimize Prompt"
+      },
+      {
+        "command": "promptious.compressContext",
+        "title": "Promptious: Compress Context"
+      },
+      {
+        "command": "promptious.createSnapshot",
+        "title": "Promptious: Create Snapshot"
+      },
+      {
+        "command": "promptious.loadSnapshot",
+        "title": "Promptious: Load Snapshot"
+      },
+      {
+        "command": "promptious.generateProjectSummary",
+        "title": "Promptious: Generate Project Summary"
+      },
+      {
+        "command": "promptious.scanSensitiveData",
+        "title": "Promptious: Scan Sensitive Data"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "lint": "eslint src"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.90.0",
+    "@types/node": "^20",
+    "typescript": "^5.6.0"
+  },
+  "dependencies": {
+    "@promptious/core": "*",
+    "@promptious/shared": "*"
+  }
+}

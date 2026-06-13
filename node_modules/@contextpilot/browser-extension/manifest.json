@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Promptious",
+  "version": "0.1.0",
+  "description": "Local-first AI productivity extension to save tokens and preserve context",
+  "permissions": [
+    "storage",
+    "sidePanel",
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://chatgpt.com/*",
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+    "https://www.perplexity.ai/*",
+    "https://x.com/i/grok/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "src/background/index.ts"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chatgpt.com/*",
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://www.perplexity.ai/*",
+        "https://x.com/i/grok/*",
+        "<all_urls>"
+      ],
+      "js": ["src/content-scripts/index.ts"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_title": "Promptious"
+  },
+  "side_panel": {
+    "default_path": "src/sidepanel/index.html"
+  }
+}

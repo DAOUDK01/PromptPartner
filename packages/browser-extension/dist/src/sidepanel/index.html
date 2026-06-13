@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>ContextPilot</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: #0f0f0f;
+      color: #f3f4f6;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #262626;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-icon {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .header-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      color: #71717a;
+    }
+
+    .settings-btn {
+      background: none;
+      border: 1px solid #3f3f46;
+      border-radius: 8px;
+      padding: 6px 10px;
+      color: #a1a1aa;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .settings-btn:hover {
+      background-color: #1f1f23;
+      color: #f97316;
+      border-color: #f97316;
+    }
+
+    /* Token Usage Bar */
+    .token-bar-container {
+      padding: 16px 20px;
+      border-bottom: 1px solid #262626;
+    }
+
+    .token-bar-top {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .token-used {
+      color: #f97316;
+      font-weight: 600;
+    }
+
+    .token-remaining {
+      color: #a1a1aa;
+    }
+
+    .token-bar {
+      height: 6px;
+      background-color: #27272a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .token-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #f97316, #fbbf24);
+      width: 35%;
+      transition: width 0.4s ease;
+    }
+
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #a1a1aa;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    /* Secure Mode */
+    .secure-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+    }
+
+    .secure-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .secure-icon {
+      font-size: 18px;
+    }
+
+    .secure-text h4 {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .secure-text p {
+      font-size: 11px;
+      color: #71717a;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #3f3f46;
+      transition: 0.3s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #f97316;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(20px);
+    }
+
+    /* File Inputs */
+    .file-input-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .file-pill {
+      background-color: #18181b;
+      border: 1px dashed #3f3f46;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #a1a1aa;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .file-pill:hover {
+      border-color: #f97316;
+      color: #f97316;
+    }
+
+    .added-files {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .file-item {
+      background-color: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .remove-file-btn {
+      background: none;
+      border: none;
+      color: #71717a;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .remove-file-btn:hover {
+      color: #ef4444;
+    }
+
+    /* Textarea */
+    .input-container {
+      position: relative;
+    }
+
+    .main-textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 16px;
+      font-size: 14px;
+      line-height: 1.7;
+      border: 1px solid #3f3f46;
+      border-radius: 12px;
+      resize: vertical;
+      background-color: #18181b;
+      color: #f3f4f6;
+      transition: all 0.2s ease;
+    }
+
+    .main-textarea:focus {
+      outline: none;
+      border-color: #f97316;
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.2);
+    }
+
+    /* Token Count */
+    .token-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #71717a;
+    }
+
+    .token-count {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: #f97316;
+      font-weight: 700;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 90px;
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-secondary {
+      background-color: #27272a;
+      color: #f3f4f6;
+      border: 1px solid #3f3f46;
+    }
+
+    .btn-secondary:hover {
+      background-color: #3f3f46;
+    }
+
+    /* Output Containers */
+    .output-group {
+      margin-top: 22px;
+    }
+
+    .output-card {
+      background-color: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid #27272a;
+      background-color: #1c1c1f;
+    }
+
+    .output-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f97316;
+    }
+
+    .output-actions {
+      display: flex;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: #a1a1aa;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: all 0.15s;
+    }
+
+    .icon-btn:hover {
+      color: #f97316;
+      background-color: rgba(249, 115, 22, 0.1);
+    }
+
+    .output-body {
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #e4e4e7;
+      white-space: pre-wrap;
+    }
+
+    /* Footer */
+    .footer {
+      padding: 12px 20px;
+      border-top: 1px solid #262626;
+      font-size: 11px;
+      color: #52525b;
+      text-align: center;
+    }
+
+    /* Settings Panel */
+    .settings-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 320px;
+      background-color: #121214;
+      border-left: 1px solid #262626;
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      z-index: 1000;
+    }
+
+    .settings-panel.open {
+      display: flex;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .settings-header h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .close-settings {
+      background: none;
+      border: none;
+      color: #a1a1aa;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .template-input {
+      width: 100%;
+      padding: 10px;
+      background-color: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 8px;
+      color: #f3f4f6;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .template-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .template-item {
+      background-color: #18181b;
+      border: 1px solid #27272a;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .template-item:hover {
+      border-color: #f97316;
+    }
+
+    /* Hidden */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+  <script type="module" crossorigin src="/src/sidepanel/index.js"></script>
+</head>
+<body>
+  <!-- Header -->
+  <div class="header">
+    <div class="header-left">
+      <div class="header-icon">P</div>
+      <div class="header-text">
+        <h1>Promptious</h1>
+        <p>Local-first AI Assistant</p>
+      </div>
+    </div>
+    <button class="settings-btn" id="settingsBtn">⚙️ Settings</button>
+  </div>
+
+  <!-- Token Usage Bar -->
+  <div class="token-bar-container">
+    <div class="token-bar-top">
+      <span class="token-used" id="tokenUsed">17,500 tokens used</span>
+      <span class="token-remaining" id="tokenRemaining">32,500 left</span>
+    </div>
+    <div class="token-bar">
+      <div id="tokenBarFill" class="token-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-content">
+    <!-- Secure Mode -->
+    <div class="section">
+      <div class="secure-toggle">
+        <div class="secure-left">
+          <div class="secure-icon">🔒</div>
+          <div class="secure-text">
+            <h4>Secure Mode</h4>
+            <p>Mask sensitive information</p>
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="secureModeToggle">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Input Section -->
+    <div class="section">
+      <h2 class="section-title">Your Input</h2>
+      <div class="file-input-container" style="gap:8px;">
+        <label class="file-pill">
+          <span>📄 Add File</span>
+          <input type="file" id="fileInput" multiple style="display: none;">
+        </label>
+        <label class="file-pill">
+          <span>💾 Add Context</span>
+          <input type="file" id="addContextFromMain" multiple accept=".json" style="display: none;">
+        </label>
+      </div>
+      <div id="addedFiles" class="added-files"></div>
+
+      <!-- Active Contexts -->
+      <div id="activeContextsSection" class="section" style="margin-top:16px;">
+        <h3 class="section-title" style="font-size:13px; margin-bottom:8px;">Active Contexts</h3>
+        <div id="activeContextsList" class="added-files"></div>
+      </div>
+
+      <div class="input-container">
+        <textarea
+          id="mainTextarea"
+          class="main-textarea"
+          placeholder="Write or paste your text here..."
+        ></textarea>
+      </div>
+      <div class="token-container">
+        <span>Current token count</span>
+        <span id="tokenCount" class="token-count">0</span>
+      </div>
+      <div style="margin-top:6px; font-size:11px; color:#71717a; display:flex; justify-content:space-between;">
+        <div>
+          <select id="modelSelector" style="background:#18181b; border:1px solid #27272a; color:#a1a1aa; border-radius:6px; padding:4px 8px; font-size:11px;">
+            <option value="gpt-4">GPT-4 ($0.03/1k input)</option>
+            <option value="gpt-4o">GPT-4o ($0.0025/1k input)</option>
+            <option value="gpt-4o-mini">GPT-4o Mini ($0.00015/1k input)</option>
+            <option value="gpt-3.5-turbo" selected>GPT-3.5 Turbo ($0.0015/1k input)</option>
+            <option value="gpt-3.5-turbo-128k">GPT-3.5 Turbo 128k ($0.003/1k input)</option>
+            <option value="claude-3-opus">Claude 3 Opus ($0.015/1k input)</option>
+            <option value="claude-3.5-sonnet">Claude 3.5 Sonnet ($0.003/1k input)</option>
+            <option value="claude-3-sonnet">Claude 3 Sonnet ($0.003/1k input)</option>
+            <option value="claude-3-haiku">Claude 3 Haiku ($0.00025/1k input)</option>
+            <option value="gemini-pro">Gemini Pro ($0.001/1k input)</option>
+            <option value="gemini-ultra">Gemini Ultra ($0.0125/1k input)</option>
+            <option value="llama-3-8b">Llama 3 8B ($0.00015/1k input)</option>
+            <option value="llama-3-70b">Llama 3 70B ($0.0015/1k input)</option>
+            <option value="mistral-large">Mistral Large ($0.008/1k input)</option>
+            <option value="mistral-small">Mistral Small ($0.0002/1k input)</option>
+          </select>
+        </div>
+        <div id="costEstimate" style="font-family: ui-monospace; color:#f97316; font-weight:700;">$0.00</div>
+      </div>
+      <div class="action-buttons">
+        <button id="processBtn" class="btn btn-primary">Process</button>
+        <button id="saveContextBtn" class="btn btn-secondary">Save Context</button>
+        <button id="loadContextBtn" class="btn btn-secondary">Load Context</button>
+        <button id="clearBtn" class="btn btn-secondary">Clear</button>
+      </div>
+    </div>
+
+    <!-- Outputs -->
+    <div id="outputGroup" class="output-group hidden">
+      <div class="output-card">
+        <div class="output-header">
+          <span class="output-title">
+            <span>✨</span>
+            Professional Prompt
+          </span>
+          <div class="output-actions">
+            <button id="copyProBtn" class="icon-btn" title="Copy">📋</button>
+          </div>
+        </div>
+        <div id="proOutput" class="output-body"></div>
+      </div>
+      <div class="output-card">
+        <div class="output-header">
+          <span class="output-title">
+            <span>🤖</span>
+            Machine-Optimized
+          </span>
+          <div class="output-actions">
+            <button id="copyMachineBtn" class="icon-btn" title="Copy">📋</button>
+          </div>
+        </div>
+        <div id="machineOutput" class="output-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Panel -->
+  <div id="settingsPanel" class="settings-panel">
+    <div class="settings-header">
+      <h2>Settings</h2>
+      <button class="close-settings" id="closeSettingsBtn">×</button>
+    </div>
+    
+    <!-- Saved Contexts Section -->
+    <h3 class="section-title">Saved Contexts</h3>
+    <div class="file-input-container" style="margin-bottom:10px; gap:8px;">
+      <label class="file-pill">
+        <span>📄 Add Context File</span>
+        <input type="file" id="addContextFileInput" multiple accept=".json" style="display: none;">
+      </label>
+      <button id="saveContextFromSettingsBtn" class="btn btn-secondary" style="flex:1; min-width:fit-content;">💾 Save Current Context</button>
+    </div>
+    <div id="addedContextsList" class="added-files"></div>
+    
+    <!-- Prompt Templates Section -->
+    <h3 class="section-title">Prompt Templates</h3>
+    <textarea id="newTemplateInput" class="template-input" placeholder="Add new prompt template here..."></textarea>
+    <button id="saveTemplateBtn" class="btn btn-secondary" style="width:100%;">Save Template</button>
+    <div id="templateList" class="template-list"></div>
+    
+    <!-- Response Preferences -->
+    <h3 class="section-title">Response Preferences</h3>
+    <select id="responsePreferenceSelect" style="width:100%; padding:8px; border-radius:8px; border:1px solid #27272a; background:#18181b; color:#f3f4f6;">
+      <option value="detailed">Detailed Answers</option>
+      <option value="short">Short Answers</option>
+      <option value="bullet-points">Bullet Points</option>
+      <option value="code-only">Code Only</option>
+    </select>
+    
+    <!-- Agent Usage -->
+    <h3 class="section-title">Agent Usage</h3>
+    <div id="agentUsageList" style="font-size:12px; color:#a1a1aa;"></div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    v0.4.0 • Your data never leaves your device
+  </div>
+
+</body>
+</html>

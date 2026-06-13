@@ -1,0 +1,20 @@
+{
+  "name": "promptious",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Promptious - A local-first AI productivity extension",
+  "author": "Promptious Team",
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces",
+    "build": "npm run build --workspaces",
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0"
+  }
+}
